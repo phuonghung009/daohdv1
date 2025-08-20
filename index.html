@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Hướng dẫn viên Du lịch</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f9f9f9; }
+    .quiz-box { background: white; padding: 20px; border-radius: 10px; max-width: 700px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h1 { text-align: center; }
+    .question { font-size: 18px; margin-bottom: 15px; }
+    .answers { list-style: none; padding: 0; }
+    .answers li { margin: 8px 0; }
+    button { padding: 10px 15px; margin-top: 15px; border: none; border-radius: 5px; background: #007BFF; color: white; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .result { font-size: 18px; font-weight: bold; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h1>Quiz Nghiệp vụ HDV Du lịch</h1>
+    <div id="quiz"></div>
+    <button id="nextBtn" style="display:none;">Câu tiếp theo</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    // Bộ câu hỏi mẫu (bạn thay bằng đủ 120 câu)
+    const questions = [
+      {
+        question: "Nước Việt Nam nằm ở đâu?",
+        answers: ["Bán đảo Trung Ấn", "Rìa phía đông bán đảo Đông Dương", "Phía đông Thái Bình Dương", "Rìa phía đông châu Á"],
+        correct: 1
+      },
+      {
+        question: "Vườn quốc gia nào thành lập đầu tiên tại Việt Nam?",
+        answers: ["Ba Bể", "Yok Đôn", "Cúc Phương", "Cát Tiên"],
+        correct: 2
+      }
+    ];
+
+    let score = 0;
+    let currentQ = 0;
+
+    function loadQuestion() {
+      if (currentQ >= questions.length) {
+        document.getElementById("quiz").innerHTML = "<h3>Bạn đã hoàn thành tất cả câu hỏi!</h3>";
+        document.getElementById("result").innerHTML = "Điểm của bạn: " + score + "/" + questions.length;
+        document.getElementById("nextBtn").style.display = "none";
+        return;
+      }
+
+      const q = questions[currentQ];
+      // Shuffle đáp án
+      const shuffled = q.answers.map((a, i) => ({text: a, index: i}));
+      shuffled.sort(() => Math.random() - 0.5);
+
+      let html = `<div class="question">${q.question}</div><ul class="answers">`;
+      shuffled.forEach((a) => {
+        html += `<li><input type="radio" name="answer" value="${a.index}"> ${a.text}</li>`;
+      });
+      html += "</ul><button onclick='checkAnswer()'>Trả lời</button>";
+
+      document.getElementById("quiz").innerHTML = html;
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("result").innerHTML = "";
+    }
+
+    function checkAnswer() {
+      const options = document.getElementsByName("answer");
+      let selected = -1;
+      for (let opt of options) {
+        if (opt.checked) selected = parseInt(opt.value);
+      }
+      if (selected === -1) {
+        alert("Bạn hãy chọn một đáp án!");
+        return;
+      }
+
+      if (selected === questions[currentQ].correct) {
+        score++;
+        document.getElementById("result").innerHTML = "✅ Chính xác!";
+        document.getElementById("nextBtn").style.display = "inline-block";
+      } else {
+        document.getElementById("result").innerHTML = "❌ Sai rồi, thử lại!";
+      }
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentQ++;
+      loadQuestion();
+    });
+
+    // bắt đầu
+    loadQuestion();
+  </script>
+</body>
+</html>
